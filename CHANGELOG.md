@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4 - 2026-11-04
+
+- Reject malformed and option-like Git revision arguments before spawning Git, while preserving the documented root sentinel.
+- Disable external diff/text-conversion helpers while retaining compatibility with Git versions predating `--end-of-options`.
+- Update the git-spawned-stream alias to the available 1.0.2 release.
+- Use patched Node.js 22, 24, and 26 in CI and Node.js 24 for publication.
+
 ## 1.0.1 (2026-09-28)
 
 - Replace `git-spawned-stream` with exact alias `npm:@stackline/git-spawned-stream@1.0.0`, preserving existing import names.

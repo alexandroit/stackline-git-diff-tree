@@ -10,7 +10,7 @@
 
 **[Documentation](https://alexandro.net/docs/vanilla/git-diff-tree/)** | **[npm](https://www.npmjs.com/package/@stackline/git-diff-tree)** | **[Issues](https://github.com/alexandroit/stackline-git-diff-tree/issues)** | **[Repository](https://github.com/alexandroit/stackline-git-diff-tree)**
 
-**Current package version:** `1.0.3`
+**Current package version:** `1.0.4`
 
 ---
 
@@ -28,7 +28,7 @@ Shelling out to [git-diff-tree(1)](https://www.kernel.org/pub/software/scm/git/d
 
 | Item | Value |
 | --- | --- |
-| Package | `@stackline/git-diff-tree@1.0.3` |
+| Package | `@stackline/git-diff-tree@1.0.4` |
 | Supported Node.js | `>=18` |
 | Module entry | `index.js` (CommonJS) |
 | Runtime dependencies | 1 direct dependency |
@@ -65,6 +65,8 @@ Where options defaults to:
   MAX_DIFF_SIZE: (3 * 1024 * 1024) // 3 Mb
 }
 ```
+
+`rev` and `originalRev` must be non-empty revision strings, such as a commit ID, branch, or `HEAD^`. Option-like values beginning with `-` and NUL bytes throw `TypeError` before Git runs. The documented `originalRev: '--root'` sentinel remains supported.
 
 Example:
 

@@ -25,7 +25,7 @@ try {
   const audit = JSON.parse(npm(['audit', '--json'], temp));
   assert.equal(audit.metadata.vulnerabilities.total, 0);
   const code = pkg.name === '@stackline/git-diff-tree'
-    ? "const assert=require('node:assert/strict');assert.equal(typeof require('@stackline/git-diff-tree'),'function')"
+    ? "const assert=require('node:assert/strict');const diff=require('@stackline/git-diff-tree');assert.equal(typeof diff,'function');for(const key of ['rev','originalRev'])assert.throws(()=>diff('/unused',{[key]:'--output=marker'}),TypeError)"
     : "const {default:diff}=await import('@stackline/unified-diff');if(typeof diff!=='function')throw Error('missing plugin');await new Promise((resolve,reject)=>diff()({}, {}, error=>error?reject(error):resolve()))";
   cp.execFileSync(process.execPath, ['--input-type=' + (pkg.type === 'module' ? 'module' : 'commonjs'), '-e', code], {cwd: temp, stdio: 'inherit'});
   console.log('Packed consumer install/import and audit passed:', artifact.integrity);

@@ -45,13 +45,25 @@ test('upstream command arguments and maximum size are preserved', () => {
     'git-spawned-stream': (repo, args, limit) => {
       assert.equal(repo, '/home/node.git');
       assert.equal(limit, options.MAX_DIFF_SIZE);
-      assert.deepEqual(args, ['diff-tree', '--patch-with-raw', '--numstat', '--full-index', '--no-commit-id', '-M', 'HEAD^^^^', 'master', '--']);
+      assert.deepEqual(args, ['diff-tree', '--patch-with-raw', '--numstat', '--full-index', '--no-commit-id', '--no-ext-diff', '--no-textconv', '-M', 'HEAD^^^^', 'master', '--']);
       return 'git-spawned-stream';
     },
     './lib/parseStream': (input) => { called = true; assert.equal(input, 'git-spawned-stream'); }
   });
   diff('/home/node.git', options);
   assert.equal(called, true);
+});
+
+test('invalid revisions cannot reach Git argument parsing', () => {
+  const diff = loadWith('../index.js', {
+    'git-spawned-stream': () => assert.fail('Git must not be spawned for invalid revisions')
+  });
+  for (const name of ['rev', 'originalRev']) {
+    for (const value of [null, 0, false, [], {}, '', '-p', '--output=marker', 'HEAD\0']) {
+      assert.throws(() => diff('/unused', { [name]: value }), TypeError);
+    }
+  }
+  assert.throws(() => diff('/unused', { rev: '--root' }), TypeError);
 });
 
 test('empty input ends once without data', async () => {
@@ -151,6 +163,17 @@ test('real Git handles empty commits, invalid revisions, and cut output', async 
   await assert.rejects(collect(diffTree(path.join(dir, '.git'), { rev: 'missing-revision' })), /non-zero exit code/);
   fs.writeFileSync(path.join(dir, 'file.txt'), 'content\n'.repeat(100));
   git('add', 'file.txt'); git('commit', '-qm', 'content');
+  const parent = git('rev-parse', 'HEAD^');
+  git('branch', 'feature/security');
+  const explicit = await collect(diffTree(path.join(dir, '.git'), { rev: 'feature/security', originalRev: parent }));
+  assert.equal(explicit.raw[0].toFile, 'file.txt');
+  assert.deepEqual(await collect(diffTree(path.join(dir, '.git'), { originalRev: '--root' })), await collect(diffTree(path.join(dir, '.git'))));
+  const marker = path.join(dir, 'marker.txt');
+  fs.writeFileSync(marker, 'must remain unchanged');
+  for (const name of ['rev', 'originalRev']) {
+    assert.throws(() => diffTree(path.join(dir, '.git'), { [name]: '--output=' + marker }), TypeError);
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'must remain unchanged');
+  }
   const stream = diffTree(path.join(dir, '.git'), { MAX_DIFF_SIZE: 5 });
   let cuts = 0;
   stream.on('cut', () => { cuts++; });
