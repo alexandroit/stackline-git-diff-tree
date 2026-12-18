@@ -10,9 +10,16 @@
 
 **[Documentation](https://alexandro.net/docs/vanilla/git-diff-tree/)** | **[npm](https://www.npmjs.com/package/@stackline/git-diff-tree)** | **[Issues](https://github.com/alexandroit/stackline-git-diff-tree/issues)** | **[Repository](https://github.com/alexandroit/stackline-git-diff-tree)**
 
-**Current package version:** `1.0.4`
+**Current package version:** `1.0.5`
 
 ---
+
+## What's new in 1.0.5
+
+Security maintenance release. The published runtime code and public API are unchanged.
+
+- CI and release builds run on the Node.js 24.24.0 security release (Node.js 22 and 26 lanes moved to 22.24.0 and 26.15.1 where tested).
+- `npm audit` of the development install reports 0 vulnerabilities.
 
 ## Why this package?
 
@@ -28,7 +35,7 @@ Shelling out to [git-diff-tree(1)](https://www.kernel.org/pub/software/scm/git/d
 
 | Item | Value |
 | --- | --- |
-| Package | `@stackline/git-diff-tree@1.0.4` |
+| Package | `@stackline/git-diff-tree@1.0.5` |
 | Supported Node.js | `>=18` |
 | Module entry | `index.js` (CommonJS) |
 | Runtime dependencies | 1 direct dependency |
